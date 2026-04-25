@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أطلب | Order</title>
+  <meta name="description" content="اطلب اكلك يصلك اينما كنت">
+  <link rel="stylesheet" href="ord.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&family=Rakkas&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="icon" href="../img/logo.png" type="image/png">
+</head>
+<body class="dark">
+
+  <div class="grain-overlay"></div>
+
+  <div id="loadingScreen" class="loading-screen">
+    <div class="loading-inner">
+      <div class="loading-logo">
+        <i class="fas fa-utensils"></i>
+      </div>
+      <div class="loading-bar-wrap">
+        <div class="loading-bar"></div>
+      </div>
+      <p class="loading-label">جارٍ تحضير القائمة...</p>
+    </div>
+  </div>
+
+  <div id="errorScreen" class="error-screen hidden">
+    <div class="error-inner">
+      <i class="fas fa-triangle-exclamation error-icon"></i>
+      <h2 class="error-title">مشكلة في الاتصال</h2>
+      <p class="error-msg" id="errorMsg">تعذّر تحميل القائمة، تحقق من الإنترنت</p>
+      <button class="retry-btn" id="retryBtn">
+        <i class="fas fa-rotate-right"></i>
+        إعادة المحاولة
+      </button>
+    </div>
+  </div>
+
+  <div id="mainApp" class="main-app hidden">
+
+    <header class="site-header">
+      <div class="header-brand">
+        <div class="brand-emblem">
+          <img src="../img/logo.png" alt="لوجو المطعم" class="brand-logo">
+        </div>
+        <div class="brand-words">
+          <span class="brand-name">مطعم الحبايب</span>
+          <span class="brand-tagline">اطلب واستمتع</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="hdr-btn track-order-btn hidden" id="trackBtn" title="تتبع طلبك">
+          <i class="fas fa-clock-rotate-left"></i>
+          <span>طلبك</span>
+        </button>
+        <button class="hdr-btn theme-btn" id="themeBtn" title="تغيير الثيم">
+          <i class="fas fa-sun" id="themeIcon"></i>
+        </button>
+      </div>
+    </header>
+
+    <div class="controls-strip">
+      <div class="cats-scroll-wrap">
+        <nav class="categories-nav" id="catsNav"></nav>
+      </div>
+      <div class="sort-box">
+        <i class="fas fa-sliders sort-ico"></i>
+        <select class="sort-sel" id="sortSel">
+          <option value="default">الترتيب الافتراضي</option>
+          <option value="name-asc">الاسم: أ ← ي</option>
+          <option value="name-desc">الاسم: ي ← أ</option>
+          <option value="price-asc">السعر: من الأقل</option>
+          <option value="price-desc">السعر: من الأعلى</option>
+          <option value="category">حسب الفئة</option>
+        </select>
+      </div>
+    </div>
+
+    <main class="products-area">
+      <div class="products-grid" id="productsGrid"></div>
+      <div class="no-products hidden" id="noProducts">
+        <i class="fas fa-bowl-food no-icon"></i>
+        <p>لا توجد أصناف في هذه الفئة</p>
+      </div>
+    </main>
+
+    <button class="cart-fab hidden" id="cartFab" onclick="openCartModal()">
+      <i class="fas fa-basket-shopping"></i>
+      <span class="fab-text">السلة</span>
+      <span class="fab-badge" id="fabBadge">0</span>
+    </button>
+
+  </div>
+
+  <div class="modal-overlay hidden" id="cartOverlay">
+    <div class="modal-sheet" id="cartSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title">
+          <i class="fas fa-bag-shopping"></i>
+          <span id="cartModalTitle">سلتك</span>
+        </h2>
+        <button class="sheet-close" onclick="closeCartModal()">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sheet-body">
+        <div class="cart-items-list" id="cartItemsList"></div>
+
+        <div class="order-form-wrap" id="orderFormWrap">
+          <div class="form-divider">
+            <span>تفاصيل الطلب</span>
+          </div>
+
+          <div class="field-row">
+            <label class="field-label">
+              <i class="fas fa-user"></i> اسمك
+            </label>
+            <input class="field-inp" id="fName" type="text" placeholder="اكتب اسمك هنا">
+          </div>
+
+          <div class="field-row">
+            <label class="field-label">
+              <i class="fas fa-phone"></i> رقم هاتفك
+            </label>
+            <input class="field-inp" id="fPhone" type="tel" placeholder="01xxxxxxxxx" maxlength="15">
+          </div>
+
+          <div class="field-row">
+            <label class="field-label">
+              <i class="fas fa-location-dot"></i> عنوانك
+            </label>
+            <input class="field-inp" id="fAddress" type="text" placeholder="الشارع والمنطقة">
+          </div>
+
+          <div class="field-row">
+            <label class="field-label">
+              <i class="fas fa-note-sticky"></i> ملحوظات
+              <span class="field-opt">(اختياري)</span>
+            </label>
+            <textarea class="field-textarea" id="fNotes" placeholder="أي ملحوظات على الطلب..." rows="2"></textarea>
+          </div>
+
+          <div class="field-row">
+            <label class="field-label">
+              <i class="fas fa-money-bill-wave"></i> طريقة الدفع
+            </label>
+            <div class="pay-opts-row">
+              <label class="pay-chip">
+                <input type="radio" name="payMethod" value="نقدي" checked>
+                <span><i class="fas fa-coins"></i> نقدي</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="order-total-bar">
+            <span class="total-txt">الإجمالي</span>
+            <span class="total-num" id="orderGrandTotal">0 ج.م</span>
+          </div>
+
+          <div class="form-msg hidden" id="formMsg"></div>
+
+          <button class="confirm-btn" id="confirmBtn" onclick="handleSubmitOrder()">
+            <i class="fas fa-paper-plane"></i>
+            <span id="confirmBtnTxt">تأكيد الطلب</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay hidden" id="trackOverlay">
+    <div class="modal-sheet modal-sheet-wide" id="trackSheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <h2 class="sheet-title">
+          <i class="fas fa-receipt"></i>
+          تتبع طلبك
+        </h2>
+        <button class="sheet-close" id="trackCloseBtn">
+          <i class="fas fa-xmark"></i>
+        </button>
+      </div>
+      <div class="sheet-body" id="trackBody">
+        <div class="track-loading">
+          <i class="fas fa-spinner fa-spin"></i>
+          جارٍ التحميل...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toasts-wrap" id="toastsWrap"></div>
+
+  <script src="ord.js"></script>
+</body>
+</html>
